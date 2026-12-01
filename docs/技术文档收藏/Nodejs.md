@@ -1,0 +1,6 @@
+- https://github.com/pirple/The-NodeJS-Master-Class
+- https://github.com/i5ting/How-to-learn-node-correctly
+- Node.js 调试指南
+  - https://github.com/nswbmw/node-in-debugging
+- 最佳实践
+  - https://github.com/goldbergyoni/nodebestpractices
