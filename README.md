@@ -1,5 +1,3 @@
-# 前端笔记
-
 基于 VitePress 的静态博客，部署在 GitHub Pages（`frankdou.github.io`）。
 
 ## 目录结构
