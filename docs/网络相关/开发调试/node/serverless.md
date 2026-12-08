@@ -1,1 +1,0 @@
-https://github.com/serverless-stack/serverless-stack

@@ -17,3 +17,19 @@ console.log(glob.sync('./source/*'), { nodir: true });
 dirname: import.meta.dirname
 filename: import.meta.filename
 ```
+
+##### esmodue获取package.json版本号
+```ts
+import { readFileSync } from 'node:fs';
+
+// import.meta.url
+// file:///Users/admin/Workspace/vite.config.js
+
+// 获取 package.json 的完整 URL 路径
+const pkgUrl = new URL('./package.json', import.meta.url);
+
+// 读取文件内容
+const pkg = JSON.parse(readFileSync(pkgUrl, 'utf-8'));
+
+console.log(pkg.version);
+```
