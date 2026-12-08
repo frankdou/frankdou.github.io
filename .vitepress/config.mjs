@@ -34,6 +34,32 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        // 搜索结果直接展示命中段落，而不是只显示标题
+        detailedView: true,
+        miniSearch: {
+          // 中文按词切分，避免整句被当成一个 token 导致召回率低。
+          // 注意：此函数会被 VitePress 序列化到浏览器端，必须自包含（不引用外部变量）。
+          options: {
+            tokenize: (text) => {
+              if (!globalThis.__vpSegmenter) {
+                globalThis.__vpSegmenter = new Intl.Segmenter('zh-CN', {
+                  granularity: 'word'
+                })
+              }
+              const tokens = []
+              for (const { segment, isWordLike } of globalThis.__vpSegmenter.segment(text)) {
+                if (isWordLike) tokens.push(segment.toLowerCase())
+              }
+              return tokens
+            }
+          },
+          searchOptions: {
+            fuzzy: 0.2,
+            prefix: true,
+            // 标题命中权重最高，避免正文里偶然提及的词排在真正相关的标题前面
+            boost: { title: 8, titles: 2, text: 1 }
+          }
+        },
         locales: {
           root: {
             translations: {
