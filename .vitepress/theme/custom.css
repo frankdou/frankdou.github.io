@@ -6,3 +6,8 @@
 .VPContent img {
   max-width: 100%;
 }
+
+/* 为无标题文档注入的搜索锚点，仅用于生成摘要，不显示 */
+.vp-search-anchor {
+  display: none;
+}
