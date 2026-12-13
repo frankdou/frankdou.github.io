@@ -17,16 +17,28 @@ export default defineConfig({
     publicDir: fileURLToPath(new URL('../public', import.meta.url)),
     plugins: [
       {
-        // 默认主题的 VPLocalSearchBox 硬编码 .slice(0, 16) 只显示前 16 条，
-        // 命中较多时相关内容（如搜「100」）会被截断。这里在构建前把上限提到
-        // 1000（站点规模远达不到，等同于不截断）。保留 as 断言所需的链式结构，
-        // 只改这一处，不复制整份组件，避免维护负担。
-        name: 'vp-search-unlimit-results',
+        // 修 VPLocalSearchBox 两处硬编码限制（构建前源码替换，不复制整份组件）：
+        // 1) .slice(0, 16)：命中较多时相关内容被截断（如搜「100倍」排在第 23 位）→ 提到 100。
+        //    不设更大：每条结果都会 fetchExcerpt（动态 import 页面 + mount Vue app 抓摘要），
+        //    上限过高会让宽泛词（如「配置」）一次挂载过多组件拖慢页面。100 已远超原 16，够用。
+        // 2) LRUCache(16)：摘要缓存按页面存，只存 16 个。单次搜索结果跨页面数超过它时，
+        //    先处理页面的摘要 map 会被后处理的挤掉，导致「匹配到但摘要为空」。
+        //    上限 100 条最多涉及 100 个页面，缓存 300 保证单次搜索内不被淘汰。
+        name: 'vp-search-fix-limits',
         enforce: 'pre',
         transform(code, id) {
-          if (id.includes('VPLocalSearchBox') && code.includes('.slice(0, 16)')) {
-            return { code: code.replace('.slice(0, 16)', '.slice(0, 1000)'), map: null }
+          if (!id.includes('VPLocalSearchBox')) return
+          let out = code
+          if (out.includes('.slice(0, 16)')) {
+            out = out.replace('.slice(0, 16)', '.slice(0, 100)')
           }
+          if (out.includes('new LRUCache<string, Map<string, string>>(16)')) {
+            out = out.replace(
+              'new LRUCache<string, Map<string, string>>(16)',
+              'new LRUCache<string, Map<string, string>>(300)'
+            )
+          }
+          return out !== code ? { code: out, map: null } : undefined
         }
       }
     ]
@@ -100,11 +112,12 @@ export default defineConfig({
             const name = file.split(/[\\/]/).pop().replace(/\.md$/, '')
             const headingRegex = /<h(\d*).*?>(.*?<a.*? href="#.*?".*?>.*?<\/a>)<\/h\1>/gi
             const chunks = html.split(headingRegex)
+            // 第一个 h2 之前的正文通常由注入的隐藏锚点 (#_) 承接，裸 preamble 丢弃
+            // 以免产生无锚点段。但注入可能因幂等误判（文档自带 id="_"）或 preamble
+            // token 类型未覆盖而失效；此时若无 #_ 段且首段有正文，兜底补回，
+            // 保证这部分内容至少能进索引被检索到。
             const preamble = chunks.shift()
             const sections = []
-            if (preamble && clean(preamble)) {
-              sections.push({ anchor: '', titles: [name], text: clean(preamble) })
-            }
             let parentTitles = []
             for (let i = 0; i < chunks.length; i += 3) {
               const level = parseInt(chunks[i]) - 1
@@ -122,6 +135,15 @@ export default defineConfig({
               sections.push({ anchor, titles, text })
               if (level === 0) parentTitles = [title]
               else parentTitles[level] = title
+            }
+            // 兜底：若整篇没有任何 #_ 锚点段（注入失效），且首段裸正文非空，
+            // 补回一个无锚点段。抓取摘要时它 text 可能为空，但至少正文进了索引、
+            // 搜索能命中，不会整段内容凭空消失。
+            if (!sections.some((s) => s.anchor === '_')) {
+              const preambleText = clean(preamble || '')
+              if (preambleText) {
+                sections.unshift({ anchor: '', titles: [name], text: preambleText })
+              }
             }
             return sections
           },
@@ -148,13 +170,18 @@ export default defineConfig({
             }
           },
           searchOptions: {
+            // 只按正文匹配，不搜标题。VitePress 默认给 title 加 8 倍权重，
+            // 导致正文没提及、只是标题沾边的文档（如「xx配置」）霸占前排，
+            // 点开却高亮不到任何内容。关掉标题字段后，命中的都是正文真正
+            // 包含的段落，摘要里能看到关键词高亮。
+            fields: ['text'],
             // 只对长词（>6）开启模糊匹配（允许 1 次编辑），短词精确匹配。
             // 否则 sitem 之类会误命中 site。返回值是绝对编辑距离，0 表示关闭。
             // 注意：此函数会被序列化到浏览器端，必须自包含。
             fuzzy: (term) => (term.length > 6 ? 1 : 0),
             prefix: true,
-            // 标题命中权重最高，避免正文里偶然提及的词排在真正相关的标题前面
-            boost: { title: 8, titles: 2, text: 1 }
+            // 只搜 text，boost 里 title/titles 已不参与，留 text 即可
+            boost: { text: 1 }
           }
         },
         locales: {

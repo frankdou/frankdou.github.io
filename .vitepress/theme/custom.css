@@ -11,3 +11,54 @@
 .vp-search-anchor {
   display: none;
 }
+
+/* 搜索结果只展示匹配到的正文片段：隐藏面包屑与标题行 */
+.VPLocalSearchBox .result .titles {
+  display: none;
+}
+
+/* 标题隐藏后正文是唯一内容，取消默认半透明，让匹配内容和高亮始终清晰 */
+.VPLocalSearchBox .result .excerpt {
+  opacity: 1;
+}
+
+/* 标题行隐藏后，顶部 8px 渐变会压在正文首行上使其发虚，一并去掉 */
+.VPLocalSearchBox .result .excerpt-gradient-top {
+  display: none;
+}
+
+/* 摘要异步加载期间，.excerpt 因 v-if="p.text" 不存在，卡片会全空。
+   用三条宽度递减的灰条做骨架屏占位（呼吸动画），摘要填充后自动隐藏。 */
+.VPLocalSearchBox .result .excerpt-wrapper::before {
+  content: '';
+  display: block;
+  height: 48px;
+  margin-top: 4px;
+  background:
+    linear-gradient(var(--vp-c-divider), var(--vp-c-divider)) 0 2px / 100% 9px no-repeat,
+    linear-gradient(var(--vp-c-divider), var(--vp-c-divider)) 0 18px / 82% 9px no-repeat,
+    linear-gradient(var(--vp-c-divider), var(--vp-c-divider)) 0 34px / 61% 9px no-repeat;
+  border-radius: 3px;
+  animation: vp-search-skeleton 1.2s ease-in-out infinite;
+}
+
+.VPLocalSearchBox .result .excerpt-wrapper:has(.excerpt)::before {
+  display: none;
+}
+
+/* 骨架期间底部的淡出渐变没有意义，避免它盖在灰条上 */
+.VPLocalSearchBox .result .excerpt-wrapper:not(:has(.excerpt)) .excerpt-gradient-bottom {
+  display: none;
+}
+
+@keyframes vp-search-skeleton {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .VPLocalSearchBox .result .excerpt-wrapper::before {
+    animation: none;
+    opacity: 0.6;
+  }
+}
