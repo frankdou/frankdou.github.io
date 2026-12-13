@@ -10,7 +10,7 @@ git tag | xargs -n1 git tag -d
 ```shell
 git fetch --tags
 ```
-##### 删除所线上有tag
+##### 删除所有线上tag
 ```shell
 git tag -l | xargs git push origin --delete
 ```

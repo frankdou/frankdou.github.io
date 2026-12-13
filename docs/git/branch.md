@@ -5,7 +5,7 @@ git checkout --track origin/分支名
 ##### 创建新branch，避免手动track
 ```shell
 git checkout -b 分支名
-git push -u origin
+git push -u origin 分支名
 ```
 ##### 查看所有远程branch
 ```shell
