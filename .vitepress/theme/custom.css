@@ -7,6 +7,19 @@
   max-width: 100%;
 }
 
+/* 顶部搜索入口：加大命中热区并强化可点视觉（仅桌面端，移动端是图标按钮已够大） */
+@media (min-width: 768px) {
+  .VPNavBarSearch .DocSearch-Button {
+    height: 44px;
+    padding: 0 14px 0 16px;
+    border-color: var(--vp-c-divider);
+  }
+
+  .VPNavBarSearch .DocSearch-Button:hover {
+    border-color: var(--vp-c-brand-1);
+  }
+}
+
 /* 为无标题文档注入的搜索锚点，仅用于生成摘要，不显示 */
 .vp-search-anchor {
   display: none;
