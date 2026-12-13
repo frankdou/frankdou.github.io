@@ -35,3 +35,6 @@ yarn-error.log*
 
 .workbuddy/
 docs/.obsidian/
+
+# WorkBuddy 画布元数据（预览图片时自动生成，非笔记内容）
+*.miora

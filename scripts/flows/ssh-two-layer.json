@@ -1,0 +1,13 @@
+{
+  "nodes": [
+    { "id": "A", "lines": ["本地", "ssh api-prod"] },
+    { "id": "B", "lines": ["第一关 · AWS", "认证 你 vs AWS"] },
+    { "id": "C", "lines": ["第二关 · SSH", "认证 你 vs 实例 sshd", "pem 私钥 ↔ authorized_keys 公钥"] },
+    { "id": "D", "lines": ["完成", "登录 ec2-user"] }
+  ],
+  "edges": [
+    { "from": "A", "to": "B", "label": "aws login 建立 SSM 加密隧道" },
+    { "from": "B", "to": "C", "label": "隧道把流量送到 22 端口" },
+    { "from": "C", "to": "D" }
+  ]
+}
