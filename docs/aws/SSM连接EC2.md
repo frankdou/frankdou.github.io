@@ -44,7 +44,7 @@ aws logout                            # 主动结束会话（需要时才用）
 # 凭证过期时才需要重新登录
 aws login
 
-aws ssm start-session --target i-xxxxxxxx --region ap-northeast-1
+aws ssm start-session --target i-xxxxxxxx --region <region>
 ```
 
 注意：SSM 默认以 `ssm-user` 身份登录，需要切到业务用户：
@@ -82,13 +82,13 @@ cat ~/.aws/config
 
 ## 常见问题
 
-| 现象 | 原因 / 处理 |
-| --- | --- |
-| `SessionManagerPlugin is not found` | 没装插件：`brew install --cask session-manager-plugin` |
-| `Unable to locate credentials` / `ExpiredToken` | 凭证过期：`aws login`；或被旧静态凭证覆盖，见「凭证清理」 |
-| `TargetNotConnected` / 实例不在列表 | 实例 SSM Agent 未在线、IAM 角色缺失、无法访问 SSM 端点 |
-| `AccessDeniedException` | 当前身份缺少 `ssm:StartSession` 权限，或目标实例未被授权 |
-| 区域不对 / 找不到实例 | 加 `--region ap-northeast-1`，或 `aws configure set region ap-northeast-1` |
+| 现象                                              | 原因 / 处理                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| `SessionManagerPlugin is not found`             | 没装插件：`brew install --cask session-manager-plugin`                       |
+| `Unable to locate credentials` / `ExpiredToken` | 凭证过期：`aws login`；或被旧静态凭证覆盖，见「凭证清理」                                      |
+| `TargetNotConnected` / 实例不在列表                   | 实例 SSM Agent 未在线、IAM 角色缺失、无法访问 SSM 端点                                   |
+| `AccessDeniedException`                         | 当前身份缺少 `ssm:StartSession` 权限，或目标实例未被授权                                  |
+| 区域不对 / 找不到实例                                    | 加 `--region <region>`，或 `aws configure set region <region>` |
 
 更具体的排错见各分篇：[端口转发](./SSM端口转发.md#常见问题)、[SSH over SSM](./SSH-over-SSM.md#常见问题)。
 

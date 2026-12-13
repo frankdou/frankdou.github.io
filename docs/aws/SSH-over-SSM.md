@@ -12,7 +12,7 @@ Host api-prod
   HostName i-xxxxxxxx
   User ec2-user
   IdentityFile ~/.ssh/prd.pem
-  ProxyCommand aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p --region ap-northeast-1
+  ProxyCommand aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p --region <region>
 ```
 
 ```sh
@@ -30,13 +30,13 @@ ssh api-prod
 
 ## 常见问题
 
-| 现象 | 原因 / 处理 |
-| --- | --- |
-| `Permissions are too open` | `chmod 600 ~/.ssh/prd.pem` |
-| `Permission denied (publickey)` | 实例 `~/.ssh/authorized_keys` 没对应公钥；或 agent 里 key 太多，加 `IdentitiesOnly yes` |
+| 现象                                  | 原因 / 处理                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| `Permissions are too open`          | `chmod 600 ~/.ssh/prd.pem`                                                      |
+| `Permission denied (publickey)`     | 实例 `~/.ssh/authorized_keys` 没对应公钥；或 agent 里 key 太多，加 `IdentitiesOnly yes`       |
 | `SessionManagerPlugin is not found` | 插件未装，或 IDE 的 PATH 里没有：`brew install --cask session-manager-plugin`；GUI 应用可从终端启动 |
-| 连接很慢 / 卡在 `ProxyCommand` | 凭证过期，先 `aws login`；`aws configure list` 确认凭证类型显示为 `login` |
-| `TargetNotConnected` | 实例 SSM Agent 离线，或 IAM / 区域不对 |
+| 连接很慢 / 卡在 `ProxyCommand`            | 凭证过期，先 `aws login`；`aws configure list` 确认凭证类型显示为 `login`                       |
+| `TargetNotConnected`                | 实例 SSM Agent 离线，或 IAM / 区域不对                                                    |
 
 ## 参考
 

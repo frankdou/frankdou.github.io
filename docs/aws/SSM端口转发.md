@@ -10,7 +10,7 @@
 aws ssm start-session --target i-xxxxxxxx \
   --document-name AWS-StartPortForwardingSession \
   --parameters '{"portNumber":["6379"],"localPortNumber":["16379"]}' \
-  --region ap-northeast-1
+  --region <region>
 ```
 
 看到 `Waiting for connections...` 即隧道就绪，**这个终端要保持开着**。另开一个终端验证：
@@ -32,7 +32,7 @@ nc -z 127.0.0.1 16379                  # 没装 redis-cli 时至少确认端口�
 aws ssm start-session --target i-xxxxxxxx \
   --document-name AWS-StartPortForwardingSessionToRemoteHost \
   --parameters '{"host":["redis.internal.example.com"],"portNumber":["6379"],"localPortNumber":["16379"]}' \
-  --region ap-northeast-1
+  --region <region>
 ```
 
 这里 `i-xxxxxxxx` 只是**跳板实例**（负责转发），真正的目标是 `host` 字段。跳板实例必须能解析并连通目标主机的该端口。
