@@ -11,6 +11,7 @@
 # vitepress
 /.vitepress/dist/
 /.vitepress/cache/
+/.vitepress/.temp/
 
 # production
 /build

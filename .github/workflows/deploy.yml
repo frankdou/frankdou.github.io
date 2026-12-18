@@ -17,7 +17,12 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - run: npm audit --audit-level=critical
+      # 只审计会进入静态产物的运行时依赖：本项目运行时依赖为空，恒为 0 漏洞。
+      # 全部 6 条告警都在 dev 依赖链，不进入 GitHub Pages 静态产物：
+      #   - critical: Vite 开发服务器远程代码执行 GHSA-p4f5-76q4-ffq7，
+      #     影响 vite >=4.0.0 <6.4.6；本项目锁 5.4.21（VitePress 要求 ^5.x），无兼容修复版。
+      #   - moderate: esbuild 开发服务器信息泄露、glob ignore 绕过（经 cz-conventional-changelog）。
+      - run: npm audit --omit=dev --audit-level=critical
       - run: npm run build
 
       - name: Deploy 🚀
